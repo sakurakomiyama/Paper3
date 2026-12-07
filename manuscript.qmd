@@ -6,6 +6,9 @@ author:
     email: sakura.komiyama@uib.no
     affiliation:
       - name: University of Bergen
+  - name: Leif Nøttestad
+    affiliations:
+      - name: Institute of Marine Research
   - name: Espen Johnsen
     affiliations:
       - name: Institute of Marine Research
@@ -44,58 +47,71 @@ TBD
 
 # Introduction
 ## Predator-prey interactions
-Understanding predator–prey interactions is essential for improving our understanding of marine ecosystems.
-Fine-scale observations are important for resolving these interactions.
+With the growing emphasis on multi-species management, understanding predator–prey interactions is crucial for gaining insight into marine ecosystem dynamics [@engelhard2014].\
+In particular, forage fish play a central role in marine ecosystems by transferring energy from primary producers to top predators [@ruzicka2024].\
+Reductions in forage fish abundance to below one-third of their maximum lead to significant declines in seabird breeding success [@cury2011].\
+Shifts in forage fish distribution correspond to increased occurrence and larger group sizes of their cetacean predators [@nottestad2015; loviknes2021].\
+While earlier studies have primarily inferred predator–prey interactions from demographic responses [@cury2011], spatial overlap [@benoit2013; @nottestad2015] or diet composition [@wilson2019], direct observations simultaneously detecting both forage fish and their predators remain scarce in the literature [@nottestad2002; @benoit2003; @bernasconi2011].\
 \
 \
 \
 
-## Fine scale predator-prey interactions
-Relatively few studies have documented concurrent, fine-scale predator–prey interactions in the field [@nottestad2002].
-Simultaneous observations of marine predators and prey fish remain challenging because predators may avoid large research vessels, and predator–prey interactions may occur outside their sampling coverage. 
-\
-\
-\
-
-## Potential aid from USVs
-To compensate for the constraints of vessel-based surveys, much attention has been paid to drone technology.
-The opportunistic Saildrone observations of dolphins and seabirds provide an opportunity to explore fine scale predator-prey interactions. 
-\
+## Schooling behaviour and Sandeel
+Forage fish generally exhibit schooling as an anti-predator strategy, and predation risk influences their decision-making in schooling behaviour by altering school density and escape timing [@lima1990; @rieucau2016].\
+In real-world situations, behavioural observations of prey fish and predators are typically conducted separately [@benoit2013].\
+Sandeel, one of the key forage fish in the North Sea ecosystem, form large schools and often maintain contact with the sandy bottom, which serves as their refuge and provides an escape route [@johnsen2017].\
+Their schooling behaviour appears to reflect the trade-off between the demands of foraging and predator avoidance.\
+Understanding how fish modify their schooling behaviour under different predation pressures provides detailed insight into their biological interactions and ultimately supports more effective multi-species ecosystem management.\
 \
 \
 
-## Acoustic characteristics of marine mammals and sandeel
+
+## USV-assisted observation
+Active acoustics are primarily used to estimate fish abundance and are considered a valid tool for obtaining quantitative data on fish, marine mammals and diving seabirds [@simmonds2008; @benoit2016].\
+Challenges in observing predator–prey interactions arise because predators often avoid large vessels, and such interactions may occur outside the sampling range of conventional surveys.\
+In addition, vessel avoidance by fish is well-documented [@derobertis2013], and as a result, data from vessel-based acoustic surveys may misrepresent the distribution and behaviour of both parties in predator–prey interactions.\
+Uncrewed surface vehicles (USVs) equipped with echosounders have proven effective for complementing vessel-based acoustic surveys [@derobertis2021].\
+A long-term USV-based survey in the North Sea have revealed previously unknown diurnal vertical distribution patterns of sandeel, showing that they ascend to shallower waters during dawn and dusk and remain at deeper waters around midday [@komiyama2025].\
+During the same survey, dolphins and seabirds were opportunistically detected, providing a rare opportunity to investigate schooling behaviour under varying predation risk in natural conditions.\
 \
 \
-\
+
 
 
 ## Objectives
-We quantify differences in school depth, acoustic density, size, vertical extent, and shape.
+The aim of this study is to explore rare opportunistic predator–prey interaction events and investigate sandeel schooling behaviour under predation risk.
+It is hypothesised that schools occupy greater depths and become denser in the presence of predators compared to their absence.
 
+::: {.content-hidden}
+However, such indirect evidence lacks information about actual predation pressure. 
+An encounter does not necessarily result in an attack [REF], and diet composition does not fully reflect all successful predation events [REF].\
  - Is vertical distribution and school density differ by predator type? Non-predator vs dolphins vs seabirds
  - Relationship between school density/depth and distance to predators
  - (When is the most risky time? time of day, time of year)
-
-\
-\
-\
+:::
 
 {{< pagebreak >}}
 
 # Materials and Methods
 ## Data collection
 
+## Species identification
+
+## Statistics
+
+{{< pagebreak >}}
 
 # Results
 
-# Discussions
+# Discussion
 
 ## Future prospectives
  - Spatial temporal overlap between predator and prey
  - (Predator: attack or play)
  - Probability of observing predators when Sandeel emerging from the seabed
  - Seabirds only attack sandeel when they are close to the surface
+
+{{< pagebreak >}}
 
 # References {.unnumbered}
 
@@ -119,4 +135,5 @@ An example echogram.
 #quarto convert manuscript.ipynb 
 #quarto render manuscript.qmd --to docx --execute
 ```
+
 

@@ -88,7 +88,8 @@ summary_df = df.groupby(['Group', 'Area']).agg(
     total_colA=('colA', 'sum'),
     avg_colA=('colA', 'mean'),
     max_colB=('colB', 'max'),
-    count_colC=('colC', 'count')
+    count_colC=('colC', 'count'), # non NA rows
+    count_colC=('colC', 'size'), #Counts every row in the group regardless of NaN values
 ).reset_index()
 
 

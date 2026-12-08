@@ -15,87 +15,70 @@ from matplotlib_scalebar.scalebar import ScaleBar
 import matplotlib.image as mpimg
 from matplotlib.patches import Rectangle, ConnectionPatch
 from matplotlib.patches import Polygon
+from matplotlib.collections import PatchCollection # for spdf
 import matplotlib.gridspec as gridspec
 #from scipy.spatial import ConvexHull
 from matplotlib.lines import Line2D
 import pyreadr # to read .Rdata files
 
 exec(open("Functions.py").read())
-#%matplotlib qt 
+exec(open("Functions.py").read(), globals()) # import also packages used in Function.py 
+%matplotlib qt 
 
+#== load data ==#
 spdf = pyreadr.read_r('C:/Data/spdf.Rdata')
 first_key = list(spdf.keys())[0]
 spdf = spdf[first_key]
+gps = pyreadr.read_r('C:/Data/gps.Rdata')
+first_key = list(gps.keys())[0]
+gps = gps[first_key]
+gps = gps[gps['vessel'].isin(['SD1031', 'SD1032'])].copy()
+event_df = pd.read_csv('per_event.txt_2026-12-07.txt', sep = '\t')
+event_df = event_df[~event_df['predator_type'].isin(['non-predation'])]
+#===============#
 
 
-
+# plot map #
+#===============#
 fig, ax = plt.subplots(figsize=(9, 9))
 m = Basemap(projection='lcc', 
             llcrnrlon=0, urcrnrlon=10, 
-            llcrnrlat=58, urcrnrlat=63,
+            llcrnrlat=56, urcrnrlat=61.5,
             lat_0="60.0", lon_0=4.0,
             resolution = "i")
 m.drawmapboundary(color='black', linewidth=1, fill_color="azure")
 m.drawcoastlines(color='black')
-# fill continents, set lake color.
 m.fillcontinents(color='silver') #,lake_color='lavender'
+m.drawparallels(np.arange(56.,62.,1.),labels=[1,0,0,0], color='darkgrey', dashes=[6,6], labelstyle='None', linewidth=0.2, fontsize=10) # draw parallels #, dashes=[1,1]
+m.drawmeridians(np.arange(0.,10.,1.),labels=[0,0,0,1], color='darkgrey', dashes=[6,6], labelstyle='None', linewidth=0.2, fontsize=10) # draw meridians
 
+plt.text(*m(7, 60), 'Norway', fontsize=25, fontweight='bold', color='#AFAFAF') #*: unpack the coordinates
+
+# Add sandeel fishing grounds
+sandeel_bank = []
+for poly_id, group in spdf.groupby('id'):    
+    x, y = m(group['long'].values, group['lat'].values) # Convert lat/lon arrays to map projection coordinates
+    xy = list(zip(x, y))    
+    sandeel_bank.append(Polygon(xy, closed=True))
+collection = PatchCollection(sandeel_bank,facecolor='coral', edgecolor='darkred', linewidth=1, alpha=0.2, zorder=2)  #zorder: Ensures polygons render on top of continents
+ax.add_collection(collection)
+
+# Add Saildrone tracks
+for vessel, group_df in gps.groupby('vessel'):  
+  x, y = m(group_df['Longitude'].values, group_df['Latitude'].values) # Convert lat/lon arrays to map projection coordinates
+  m.plot(x, y, marker='None', linewidth=0.4, label=str(vessel), color = {'SD1031': '#F8766D', 'SD1032': '#00BFC4'}.get(vessel, 'gray'))
+
+# Add predator-prey events
+styles = {'Dolphin': {'marker': 'x', 'color': 'red'}, 'Seabird': {'marker': 'o', 'facecolors': "none", 'edgecolors':"red"}}
+for predator_type, group in event_df.groupby('predator_type'):
+    x, y = m(group['Longitude'].values, group['Latitude'].values) # Convert lat/lon arrays to map projection coordinates
+    m.scatter(x, y, label=str(predator_type), **styles[predator_type], linewidths=1.5, zorder=5)
+    
+plt.legend(loc='lower left')
+plt.savefig("Figures/map.png", dpi=300, bbox_inches="tight")
 plt.show()
-
-handles, labels = [],[]
-# Seaborn line plots on the provided axes, which is the Basemap
-for group2 in sorted(plot_df['Group2'].unique()):
-    subset = plot_df[plot_df['Group2'] == group2].copy().reset_index()
-    subset = subset.sort_values(['Platform', 'Group', 'DateTime'])
-    x, y = m_sf(subset['Longitude'].values, subset['Latitude'].values)
-    subset['x'] = x
-    subset['y'] = y
-    sns.lineplot(x='x', y='y', data=subset, ax=ax, hue='Platform',  style='run', palette=color_palette_platform, linewidth=1.5, sort=False)
-    handle, label = ax.get_legend_handles_labels() # Get legend entries that seaborn created
-    filtered_zip = [(h, l) for h, l in zip(handle, label) if l in platform]
-    handle, label =  [list(x) for x in zip(*filtered_zip)] if filtered_zip else ([], []) #unzip and convert to list
-    handles = handles + handle
-    labels = labels + label
-
-# add trawl station
-trawl_x, trawl_y = m_sf(trawl_subset['Longitude'].values, trawl_subset['Latitude'].values)
-trawl_subset['x'] = trawl_x
-trawl_subset['y'] = trawl_y
-sns.scatterplot(data=trawl_subset, x="x", y="y", ax = ax, color="red", s=50, marker='s', label = 'Trawl station')
-trawl_handle, trawl_label = ax.get_legend_handles_labels()
+#===============#
 
 
-# show only hue (color) legend for Platform  (Seaborn typically orders legend entries as hue levels first, then style samples)
-label_index = [(item, labels.index(item)) for item in platform if item in labels]
-labels, indices = map(list, zip(*label_index))
-labels = labels + [trawl_label[-1]]
-handles = [handles[index] for index in indices]
-handles = handles + [trawl_handle[-1]]
-ax.legend(handles, labels, frameon=True, fontsize=20)
 
-
-focus_lon = (7.313, 7.615)
-focus_lat = (61.378, 61.194)
-
-# Convert to map projection
-x, y = m_sf(focus_lon, focus_lat)
-
-# Plot focus point (optional)
-#ax.plot(x, y, 'ro')
-
-area_labels = [ 'Gaupnefjord', 'Aardalsfjord']
-
-for xi, yi, label in zip(x, y, area_labels):
-    ax.text(xi - 7000, yi - 1600,
-            label,
-            fontsize=20) #, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="black")
-
-
-# Get the current axes
-ax = plt.gca()
-# Add the scale bar
-scalebar = ScaleBar(1, units="m", location='lower right', pad=0.5, sep=5, frameon=False, font_properties={"size": 20})  
-ax.add_artist(scalebar)
-
-plt.show()
 
